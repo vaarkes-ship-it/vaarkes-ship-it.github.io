@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<!-- viewport-fit=cover открывает env(safe-area-inset-*): без него
+     отступы под чёлку и полосу жеста всегда равны нулю -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     ЗАГОЛОВКИ БЕЗОПАСНОСТИ  (пункт 5)
+     ───────────────────────────────────────────────────────────────
+     ⚠️  meta-теги — резервный вариант. Полноценно эти политики
+     работают только как HTTP-заголовки (deploy/nginx.conf).
+     Через <meta> НЕ работают вовсе:
+       • frame-ancestors      → используем X-Frame-Options + JS-фреймбастер
+       • Strict-Transport-Security (HSTS)
+       • X-Content-Type-Options
+     Их обязательно выставить на уровне сервера.
+     ═══════════════════════════════════════════════════════════════ -->
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  base-uri 'self';
+  object-src 'none';
+  form-action 'self';
+  script-src 'self';
+  style-src 'self';
+  font-src 'self';
+  img-src 'self' data:;
+  connect-src 'self';
+  frame-src 'none';
+  worker-src 'self';
+  manifest-src 'self';
+  upgrade-insecure-requests
+">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- noarchive рядом с index: страницу индексируем, но кэшированную
+     копию поисковику держать незачем — акции и суммы устаревают -->
+<meta name="robots" content="index, follow, noarchive">
+<meta name="format-detection" content="telephone=no">
+
+<!-- Контакты поддержки: виджет читает их отсюда, чтобы адрес
+     менялся в одном месте, а не в трёх скриптах -->
+<meta name="support-telegram" content="@FlixGameSupport">
+<meta name="support-email" content="support@flixgame.com">
+
+<title>FLIXGAME — Онлайн казино</title>
+<meta name="description" content="Онлайн-казино FLIXGAME: слоты, краш-игры и лайв-казино. Турниры с призовым фондом, бонусы и кешбек по VIP-уровням. Игра на деньги — только 18+.">
+<link rel="canonical" href="https://flixgame.com/">
+
+<!-- Open Graph: карточка при репосте в соцсети и мессенджеры.
+     og:image указывает на файл 1200×630 в корне — без него мессенджеры
+     подставляют случайную картинку со страницы или ничего. -->
+<meta property="og:title" content="FLIXGAME — Онлайн казино">
+<meta property="og:description" content="Слоты, краш-игры и лайв-казино. Турниры, бонусы и кешбек по VIP-уровням. 18+">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flixgame.com/">
+<meta property="og:image" content="https://flixgame.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FLIXGAME — онлайн казино">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="FLIXGAME">
+
+<!-- Twitter Card: без явного тега X показывает мелкую карточку без картинки -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FLIXGAME — Онлайн казино">
+<meta name="twitter:description" content="Слоты, краш-игры и лайв-казино. Турниры, бонусы и кешбек по VIP-уровням. 18+">
+<meta name="twitter:image" content="https://flixgame.com/og-image.png">
+
+<!-- Иконки. Порядок важен: браузер берёт первый поддерживаемый формат,
+     поэтому SVG идёт раньше ICO — он масштабируется без потерь.
+     ICO оставлен для старых браузеров и для запроса /favicon.ico,
+     который некоторые клиенты делают в обход разметки. -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- PWA: манифест и цвет системной строки -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#8b1a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FLIXGAME">
+
+<link rel="stylesheet" href="css/style.css">
+
+<!-- Шрифты локальные (fonts/), Google Fonts больше не используется.
+     Предзагружаем только два подсета, которые нужны на первом экране:
+     кириллица Inter для текста и Montserrat для заголовков.
+     Латиница и -ext подтянутся по unicode-range, когда понадобятся. -->
+<link rel="preload" href="fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+
+<!-- ТИКЕР ПОБЕД -->
+<div class="ticker-bar"><div class="ticker-track" id="tickerTrack"></div></div>
+
+<!-- ХЕДЕР -->
+<header id="hdr">
+  <a class="logo" data-action="goto" data-target="top" role="button" tabindex="0">
+    <div class="logo-icon">F</div>
+    <span class="logo-name">FLIXGAME</span>
+  </a>
+  <nav>
+    <a class="active" data-action="goto" data-target="top" role="button" tabindex="0">🏠 Главная</a>
+    <a data-action="goto" data-target="games" role="button" tabindex="0">🎰 Казино</a>
+    <a data-action="goto" data-target="crash-s" role="button" tabindex="0">✈️ Краш</a>
+    <a data-action="goto" data-target="live-s" role="button" tabindex="0">🎥 Live</a>
+    <a data-action="goto-page" data-href="/pages/bonuses.html" role="button" tabindex="0">🎁 Бонусы</a>
+    <a data-action="goto-page" data-href="/pages/tournaments.html" role="button" tabindex="0">🏆 Турниры</a>
+  </nav>
+  <div class="h-right">
+    <button class="btn-ln" data-auth="guest" data-action="open-login" type="button">Войти</button>
+    <button class="btn-rg" data-auth="guest" data-action="open-reg" type="button">Регистрация</button>
+    <div class="h-user is-hidden" data-auth="user" id="hUser">
+      <div class="hu-info" data-action="goto-page" data-href="/pages/profile.html" role="button" tabindex="0">
+        <span class="hu-name" id="hUserName"></span>
+        <span class="hu-balance" id="hUserBalance"></span>
+      </div>
+      <button class="hu-out" data-action="logout" type="button">Выйти</button>
+    </div>
+    <button class="burger" id="burger" data-action="toggle-menu" type="button" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- МОБИЛЬНОЕ МЕНЮ -->
+<div class="mobile-nav" id="mobileNav">
+  <a data-action="goto" data-target="top" role="button" tabindex="0">🏠 Главная</a>
+  <a data-action="goto" data-target="games" role="button" tabindex="0">🎰 Казино</a>
+  <a data-action="goto" data-target="crash-s" role="button" tabindex="0">✈️ Краш-игры</a>
+  <a data-action="goto" data-target="live-s" role="button" tabindex="0">🎥 Live Casino</a>
+  <a data-action="goto-page" data-href="/pages/bonuses.html" role="button" tabindex="0">🎁 Бонусы</a>
+  <a data-action="goto-page" data-href="/pages/tournaments.html" role="button" tabindex="0">🏆 Турниры</a>
+  <a data-action="goto" data-target="limits-s" role="button" tabindex="0">🛡️ Лимиты игры</a>
+  <div class="mn-div"></div>
+  <div class="mn-btns" data-auth="guest">
+    <button class="btn-ln" data-action="open-login" type="button">Войти</button>
+    <button class="btn-rg" data-action="open-reg" type="button">Регистрация</button>
+  </div>
+  <div class="mn-user is-hidden" data-auth="user">
+    <span class="mnu-name" id="mnUserName"></span>
+    <span class="mnu-balance" id="mnUserBalance"></span>
+    <button class="btn-ln" data-action="logout" type="button">Выйти</button>
+  </div>
+</div>
+
+<!-- ГЕРОЙ -->
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="h-particles" id="particles"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Официальная игровая платформа
+      </div>
+      <h1 class="hero-h1">Играй.<br><em>Выигрывай.</em><br>FLIXGAME.</h1>
+      <p class="hero-sub">
+        Более <strong>12 000 игр</strong> от 150+ провайдеров.
+        Эксклюзивные слоты, Live-казино и краш-игры.
+        Бонус до <strong>+550%</strong> на первые 4 депозита и <strong>400 фриспинов</strong>.
+      </p>
+      <div class="hero-btns">
+        <button class="btn-play" data-action="open-reg" type="button">🎮 Начать играть</button>
+        <button class="btn-ghost" data-action="goto" data-target="games" type="button">Смотреть игры ↓</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-val" id="sc1">0</div><div class="stat-lbl">Игр</div></div>
+        <div class="stat"><div class="stat-val">150+</div><div class="stat-lbl">Провайдеров</div></div>
+        <div class="stat"><div class="stat-val">550%</div><div class="stat-lbl">Макс. бонус</div></div>
+        <div class="stat"><div class="stat-val" id="sc2">0</div><div class="stat-lbl">Онлайн</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="float-card">
+        <div class="card-inner u-grad-jet">
+          <div class="card-emoji">🚀</div>
+          <div class="card-multi">×247.3</div>
+          <div class="card-label">Lucky Jet</div>
+        </div>
+      </div>
+      <div class="float-card">
+        <div class="card-inner u-grad-book">
+          <div class="card-emoji">📖</div>
+          <div class="card-label">Book of Flix</div>
+        </div>
+      </div>
+      <div class="float-card">
+        <div class="card-inner u-grad-avi">
+          <div class="card-emoji">✈️</div>
+          <div class="card-multi">×12.5</div>
+          <div class="card-label">Aviator</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ОСНОВНОЙ КОНТЕНТ -->
+<div class="wrap">
+
+  <!-- ПРОМО -->
+  <div class="promo-bar fade-up">
+    <div class="promo-text">
+      <h2>Приветственный бонус <span>+550%</span> + 400 фриспинов</h2>
+      <p>Только для новых игроков · На первые 4 депозита · Вейджер ×25 · Срок 7 дней</p>
+    </div>
+    <button class="btn-play" data-action="open-reg" type="button">Получить бонус →</button>
+  </div>
+
+  <!-- ФИЧИ -->
+  <div class="section">
+    <div class="features-grid stagger">
+      <div class="feat-card">
+        <div class="feat-ico fi-p">🔒</div>
+        <div><div class="feat-t">Защита данных</div><div class="feat-d">SSL-шифрование и KYC/AML защита всех транзакций</div></div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-ico fi-g">⚡</div>
+        <div><div class="feat-t">Мгновенные выплаты</div><div class="feat-d">Вывод средств за 15 минут на любой метод</div></div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-ico fi-gr">🎮</div>
+        <div><div class="feat-t">12 934 игры</div><div class="feat-d">Слоты, краш, live, покер от топ-провайдеров</div></div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-ico fi-b">💬</div>
+        <div><div class="feat-t">Поддержка 24/7</div><div class="feat-d">Чат, email, Telegram. Ответ за 2 минуты</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИГРЫ -->
+  <div class="section" id="games">
+    <div class="sec-head fade-up">
+      <div class="sec-title">🔥 Популярные игры</div>
+      <a class="see-all" href="#games">Все 12 934 →</a>
+    </div>
+    <div class="search-wrap fade-up">
+      <span class="s-ico">🔍</span>
+      <input type="text" placeholder="Поиск игры, провайдера..." id="searchInput"
+             maxlength="64" autocomplete="off" spellcheck="false"
+             aria-label="Поиск по играм и провайдерам">
+    </div>
+    <div class="f-err f-err-search" id="searchErr"></div>
+    <div class="tabs fade-up" id="tabsWrap">
+      <button class="tab active" data-action="filter" data-cat="all" type="button">🎮 Все</button>
+      <button class="tab" data-action="filter" data-cat="slots" type="button">🎰 Слоты</button>
+      <button class="tab" data-action="filter" data-cat="exclusive" type="button">⭐ Эксклюзив</button>
+      <button class="tab" data-action="filter" data-cat="jackpot" type="button">💰 Джекпоты</button>
+      <button class="tab" data-action="filter" data-cat="new" type="button">🆕 Новинки</button>
+    </div>
+    <div class="games-grid" id="gamesGrid"></div>
+  </div>
+
+  <div class="sdiv"></div>
+
+  <!-- КРАШ -->
+  <div class="section fade-up" id="crash-s">
+    <div class="sec-head">
+      <div class="sec-title">✈️ Краш-игры</div>
+      <a class="see-all" href="#crash-s">Все краш →</a>
+    </div>
+    <div class="crash-grid" id="crashGrid"></div>
+  </div>
+
+  <div class="sdiv"></div>
+
+  <!-- LIVE -->
+  <div class="section fade-up" id="live-s">
+    <div class="sec-head">
+      <div class="sec-title">🎥 Live Casino</div>
+      <a class="see-all" href="#live-s">Все Live →</a>
+    </div>
+    <div class="live-grid" id="liveGrid"></div>
+  </div>
+
+  <div class="sdiv"></div>
+
+  <!-- БОНУСЫ -->
+  <div class="section fade-up" id="bonus-s">
+    <div class="sec-head">
+      <div class="sec-title">🎁 Бонусы и акции</div>
+    </div>
+    <div class="bonus-grid stagger">
+      <div class="bonus-card bc-p" data-action="open-reg" role="button" tabindex="0">
+        <div class="b-ico">🎰</div>
+        <div class="b-amount">+550%</div>
+        <div class="b-title">Приветственный пакет</div>
+        <div class="b-desc">На первые 4 депозита + 400 фриспинов. Только для новых. Вейджер ×25.</div>
+        <button class="b-cta" type="button" tabindex="-1">Получить бонус →</button>
+      </div>
+      <div class="bonus-card bc-g" data-action="toast" data-title="💰 Кэшбек"
+           data-msg="Начисляется каждую субботу автоматически" role="button" tabindex="0">
+        <div class="b-ico">💰</div>
+        <div class="b-amount">до 30%</div>
+        <div class="b-title">Еженедельный кэшбек</div>
+        <div class="b-desc">Возврат до 30% от проигрыша за неделю. Без вейджера. Максимум $580.</div>
+        <button class="b-cta" type="button" tabindex="-1">Подробнее →</button>
+      </div>
+      <div class="bonus-card bc-gr" data-action="goto-page" data-href="/pages/tournaments.html" role="button" tabindex="0">
+        <div class="b-ico">🏆</div>
+        <div class="b-amount">₽500 000</div>
+        <div class="b-title">Еженедельный турнир</div>
+        <div class="b-desc">Призовой фонд каждую неделю. Занимай топ таблицы лидеров — забирай приз.</div>
+        <button class="b-cta" type="button" tabindex="-1">Участвовать →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sdiv"></div>
+
+  <!-- ТУРНИР -->
+  <div class="section fade-up" id="tourn-s">
+    <div class="sec-head">
+      <div class="sec-title">🏆 Активный турнир</div>
+    </div>
+    <div class="tournament">
+      <div class="tourn-inner">
+        <div class="tourn-left">
+          <div class="tourn-badge"><span class="dot"></span>LIVE · ИДЁТ СЕЙЧАС</div>
+          <div class="tourn-title">FLIXGAME Summer Cup 2026</div>
+          <div class="tourn-prize">₽500 000</div>
+          <div class="tourn-desc">
+            Играй в любые слоты — набирай очки. Топ-100 получают призы.<br>
+            <strong class="u-strong">1 место</strong> — ₽150 000 &nbsp;·&nbsp;
+            <strong class="u-strong">2 место</strong> — ₽80 000 &nbsp;·&nbsp;
+            <strong class="u-strong">3 место</strong> — ₽40 000
+          </div>
+          <div class="leaderboard">
+            <div class="lb-row"><div class="lb-pos">🥇</div><div class="lb-name">DarkHorse_89</div><div class="lb-pts">128 450 очк.</div><div class="lb-prize">₽150 000</div></div>
+            <div class="lb-row"><div class="lb-pos">🥈</div><div class="lb-name">Marina_Pro</div><div class="lb-pts">98 230 очк.</div><div class="lb-prize">₽80 000</div></div>
+            <div class="lb-row"><div class="lb-pos">🥉</div><div class="lb-name">Killer_Slots</div><div class="lb-pts">87 400 очк.</div><div class="lb-prize">₽40 000</div></div>
+          </div>
+        </div>
+        <div class="tourn-right">
+          <div class="t-label">До конца турнира</div>
+          <div class="timer-wrap">
+            <div class="timer-unit"><div class="t-val" id="td">--</div><div class="t-lbl">Дней</div></div>
+            <div class="timer-unit"><div class="t-val" id="th">--</div><div class="t-lbl">Часов</div></div>
+            <div class="timer-unit"><div class="t-val" id="tm">--</div><div class="t-lbl">Минут</div></div>
+            <div class="timer-unit"><div class="t-val" id="ts">--</div><div class="t-lbl">Секунд</div></div>
+          </div>
+          <button class="btn-play u-full" data-action="open-reg" type="button">Участвовать →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sdiv"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       ЛИМИТЫ ИГРЫ  (пункт 10 — ограничение ставок)
+       ═══════════════════════════════════════════════════════ -->
+  <div class="section fade-up" id="limits-s">
+    <div class="sec-head">
+      <div class="sec-title">🛡️ Лимиты и ответственная игра</div>
+    </div>
+    <div class="limits-card">
+      <div class="limits-head">
+        <h3>Установите свои лимиты</h3>
+      </div>
+      <p class="limits-sub">
+        Лимиты действуют сразу и применяются к каждой ставке. Снизить лимит можно
+        в любой момент, повышение вступает в силу через 24 часа —
+        так решение принимается на холодную голову.
+      </p>
+
+      <div class="limits-grid">
+        <div class="limit-row">
+          <label for="limCurrency">Валюта счёта</label>
+          <select id="limCurrency" class="limit-select">
+            <option value="RUB">RUB — Российский рубль</option>
+            <option value="USD">USD — Доллар США</option>
+            <option value="EUR">EUR — Евро</option>
+            <option value="KZT">KZT — Казахстанский тенге</option>
+            <option value="UAH">UAH — Украинская гривна</option>
+          </select>
+          <div class="limit-meta">Определяет допустимый диапазон ставок</div>
+        </div>
+        <div class="limit-row">
+          <label for="limMaxBet">Максимальная ставка</label>
+          <input type="text" id="limMaxBet" inputmode="decimal" maxlength="12" placeholder="например 1000" autocomplete="off">
+          <div class="limit-meta">Разрешено: от <span id="bpMin">—</span> до <span id="bpMax">—</span></div>
+        </div>
+        <div class="limit-row">
+          <label for="limDaily">Дневной лимит проигрыша</label>
+          <input type="text" id="limDaily" inputmode="decimal" maxlength="12" placeholder="например 5000" autocomplete="off">
+          <div class="limit-meta">Лимит платформы: <span id="bpDaily">—</span></div>
+        </div>
+      </div>
+
+      <div class="limits-grid">
+        <div class="limit-row">
+          <label for="limSession">Длительность сессии, мин.</label>
+          <input type="text" id="limSession" inputmode="numeric" maxlength="4" placeholder="например 60" autocomplete="off">
+          <div class="limit-meta">От 0 до 1440 минут</div>
+        </div>
+        <div class="limit-row">
+          <label for="betAmount">Проверить ставку</label>
+          <input type="text" id="betAmount" inputmode="decimal" maxlength="12" placeholder="введите сумму" autocomplete="off">
+          <div class="limit-meta">Проверка без списания средств</div>
+        </div>
+      </div>
+
+      <div class="bet-preview">
+        <div class="bp-row"><span>Результат проверки</span><b id="bpStatus">—</b></div>
+      </div>
+
+      <button class="btn-limits" data-action="save-limits" type="button">Сохранить лимиты</button>
+    </div>
+  </div>
+
+  <div class="sdiv"></div>
+
+  <!-- ПРОВАЙДЕРЫ -->
+  <div class="section fade-up">
+    <div class="sec-head">
+      <div class="sec-title">🤝 Провайдеры</div>
+      <a class="see-all" href="#games">Все 150+ →</a>
+    </div>
+    <div class="prov-strip">
+      <div class="prov-chip">Pragmatic Play</div>
+      <div class="prov-chip">NetEnt</div>
+      <div class="prov-chip">Spribe</div>
+      <div class="prov-chip">Smartsoft</div>
+      <div class="prov-chip">Habanero</div>
+      <div class="prov-chip">BGaming</div>
+      <div class="prov-chip">Evolution Gaming</div>
+      <div class="prov-chip">Playtech</div>
+      <div class="prov-chip">Push Gaming</div>
+      <div class="prov-chip">Relax Gaming</div>
+      <div class="prov-chip">Red Tiger</div>
+      <div class="prov-chip">Yggdrasil</div>
+      <div class="prov-chip">Microgaming</div>
+      <div class="prov-chip">Nolimit City</div>
+      <div class="prov-chip">Play'n GO</div>
+      <div class="prov-chip">Hacksaw Gaming</div>
+      <div class="prov-chip">Elk Studios</div>
+      <div class="prov-chip">Thunderkick</div>
+      <div class="prov-chip">Wazdan</div>
+      <div class="prov-chip">+131 ещё</div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- ФУТЕР -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="logo" data-action="goto" data-target="top" role="button" tabindex="0">
+          <div class="logo-icon">F</div>
+          <span class="logo-name">FLIXGAME</span>
+        </a>
+        <p>Официальная игровая платформа FLIXGAME. Лицензированная платформа. Оператор: FLIXGAME Ltd.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="fcol">
+          <h4>Казино</h4>
+          <a data-action="goto" data-target="games" role="button" tabindex="0">Слоты</a>
+          <a data-action="goto" data-target="crash-s" role="button" tabindex="0">Краш-игры</a>
+          <a data-action="goto" data-target="live-s" role="button" tabindex="0">Live Casino</a>
+          <a data-action="goto-page" data-href="/pages/tournaments.html" role="button" tabindex="0">Турниры</a>
+          <a data-action="toast" data-title="🪙 Программа лояльности" data-msg="Earn &amp; exchange Mell Coins" role="button" tabindex="0">Программа лояльности</a>
+        </div>
+        <div class="fcol">
+          <h4>Аккаунт</h4>
+          <a data-action="open-reg" role="button" tabindex="0">Регистрация</a>
+          <a data-action="open-login" role="button" tabindex="0">Вход</a>
+          <a data-action="toast" data-title="💰 Пополнение" data-msg="Карты, крипто, SBP, e-wallet" role="button" tabindex="0">Пополнение</a>
+          <a data-action="toast" data-title="💸 Вывод" data-msg="Вывод от 15 минут" role="button" tabindex="0">Вывод средств</a>
+          <a data-action="goto-page" data-href="/pages/bonuses.html" role="button" tabindex="0">Бонусы</a>
+        </div>
+        <div class="fcol">
+          <h4>Правовое</h4>
+          <a data-action="goto-page" data-href="/pages/terms.html" role="button" tabindex="0">Условия использования</a>
+          <a data-action="goto-page" data-href="/pages/privacy.html" role="button" tabindex="0">Конфиденциальность</a>
+          <a data-action="toast" data-title="📄 Раздел" data-msg="Раздел в разработке" role="button" tabindex="0">Cookie-политика</a>
+          <a data-action="goto-page" data-href="/pages/responsible.html" role="button" tabindex="0">Ответственная игра</a>
+          <a data-action="toast" data-title="📄 Раздел" data-msg="Раздел в разработке" role="button" tabindex="0">KYC / AML</a>
+        </div>
+        <div class="fcol">
+          <h4>Поддержка</h4>
+          <a data-action="toast" data-title="💬 Чат" data-msg="Живой чат запускается..." role="button" tabindex="0">Живой чат</a>
+          <a data-action="toast" data-title="📧 Email" data-msg="support@flixgame.com" role="button" tabindex="0">Email</a>
+          <a data-action="toast" data-title="✈️ Telegram" data-msg="@flixgame_support" role="button" tabindex="0">Telegram</a>
+          <a data-action="toast" data-title="❓ FAQ" data-msg="Часто задаваемые вопросы" role="button" tabindex="0">FAQ</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© 2025–2026 FLIXGAME Casino · Все права защищены · Только для игроков 18+ · Игра может вызывать зависимость — играйте ответственно</p>
+      <div class="age-badge">18+</div>
+    </div>
+  </div>
+</footer>
+
+<!-- МОДАЛКА -->
+<div class="m-overlay" id="mOverlay" role="dialog" aria-modal="true">
+  <div class="modal" id="modal">
+    <button class="m-close" data-action="close-modal" type="button" aria-label="Закрыть">✕</button>
+    <div id="mContent"></div>
+  </div>
+</div>
+
+<!-- ТОСТ -->
+<div class="toast" id="toastEl" role="status" aria-live="polite">
+  <div class="t-ico" id="tIco"></div>
+  <div class="t-body"><strong id="tTitle"></strong><span id="tMsg"></span></div>
+</div>
+
+<!-- КНОПКА ВВЕРХ -->
+<button class="scroll-top" id="scrollTop" data-action="scroll-top" type="button" aria-label="Наверх">↑</button>
+
+<!-- COOKIE-БАННЕР (ШАГ 22) -->
+<div class="cookie-bar" id="cookieBar" role="dialog" aria-live="polite" aria-label="Согласие на cookie">
+  <div class="cookie-text">
+    Мы используем cookie, чтобы вход и защита от подделки запросов работали.
+    Продолжая пользоваться сайтом, вы соглашаетесь с этим.
+    <a data-action="goto-page" data-href="/pages/privacy.html" role="button" tabindex="0">Политика конфиденциальности</a>
+  </div>
+  <div class="cookie-actions">
+    <button class="btn-ln" data-action="cookie-reject" type="button">Только необходимые</button>
+    <button class="btn-rg" data-action="cookie-accept" type="button">Принять</button>
+  </div>
+</div>
+
+<!-- Порядок важен: security.js определяет Security, которым пользуется app.js -->
+<script src="js/fingerprint.js"></script>
+<script src="js/security.js"></script>
+<script src="js/demo-game.js"></script>
+<script src="js/app.js"></script>
+<script src="js/sw-register.js"></script>
+<script src="js/support.js"></script>
+<script src="js/cookie-consent.js"></script>
+</body>
+</html>

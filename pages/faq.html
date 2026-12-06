@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<!-- viewport-fit=cover открывает env(safe-area-inset-*): без него
+     отступы под чёлку и полосу жеста всегда равны нулю -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="support-telegram" content="@FlixGameSupport">
+<meta name="support-email" content="support@flixgame.com">
+<title>Частые вопросы — FLIXGAME</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+
+<header class="p-header">
+  <button class="p-back" data-action="go-back" type="button" aria-label="Назад">←</button>
+  <div class="p-title">Частые вопросы</div>
+</header>
+
+<div class="p-wrap">
+
+  <div class="faq-search-wrap">
+    <input type="search" id="faqSearch" maxlength="64" autocomplete="off"
+           spellcheck="false" placeholder="Поиск по вопросам"
+           aria-label="Поиск по частым вопросам">
+    <div class="p-hint" id="faqCount"></div>
+  </div>
+
+  <div id="faqBody"></div>
+
+  <div class="p-card faq-contact">
+    <div class="p-section-title">Не нашли ответ?</div>
+    <p class="p-hint">Напишите в поддержку — отвечаем круглосуточно.</p>
+    <div class="faq-contact-row">
+      <a class="p-btn" id="faqTelegram" rel="noopener noreferrer" target="_blank">Telegram</a>
+      <a class="p-btn-ghost" id="faqEmail">Email</a>
+    </div>
+  </div>
+
+</div>
+
+<script src="/js/security.js"></script>
+<script src="/js/page.js"></script>
+<script src="/js/faq.js"></script>
+</body>
+</html>

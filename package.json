@@ -1,0 +1,29 @@
+{
+  "name": "flixgame",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FLIXGAME — витрина казино с полным набором мер безопасности",
+  "scripts": {
+    "check": "node scripts/security-check.cjs",
+    "test": "npm run test:security && npm run test:server && npm run test:blocks && npm run test:api && npm run test:page && npm run test:pages && npm run test:admin && npm run test:support && npm run test:profile && npm run test:responsive",
+    "test:security": "node scripts/test-security.cjs",
+    "test:server": "node scripts/test-server.cjs",
+    "test:blocks": "node scripts/test-security-blocks.cjs",
+    "test:api": "node scripts/test-api.cjs",
+    "test:page": "node scripts/test-page.cjs",
+    "test:pages": "node scripts/test-pages.cjs",
+    "test:admin": "node scripts/test-admin.cjs",
+    "test:support": "node scripts/test-support.cjs",
+    "test:profile": "node scripts/test-profile-wallet.cjs",
+    "test:responsive": "node scripts/test-responsive.cjs",
+    "verify": "npm run check && npm run test",
+    "serve": "npx --yes serve -l 8080 .",
+    "server": "npm --prefix server start"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

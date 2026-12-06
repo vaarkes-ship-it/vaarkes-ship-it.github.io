@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<!-- viewport-fit=cover открывает env(safe-area-inset-*): без него
+     отступы под чёлку и полосу жеста всегда равны нулю -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Ответственная игра — FLIXGAME</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+
+<header class="p-header">
+  <button class="p-back" data-action="go-home" type="button" aria-label="На главную">←</button>
+  <div class="p-title">Ответственная игра</div>
+</header>
+
+<div class="legal-wrap">
+
+  <p class="legal-updated">Обновлено: 28 августа 2026</p>
+
+  <div class="legal-body">
+    <p>
+      Азартные игры — это развлечение, а не способ заработка. Математика любой
+      игры устроена так, что на длинной дистанции выигрывает казино. Если игра
+      перестала быть развлечением, инструменты ниже помогут вернуть контроль.
+    </p>
+
+    <h2 id="signs">Признаки, что пора остановиться</h2>
+    <ul>
+      <li>Вы играете на деньги, отложенные на другое: аренду, еду, кредит.</li>
+      <li>Пытаетесь отыграть проигрыш, увеличивая ставки.</li>
+      <li>Занимаете деньги на игру или скрываете её от близких.</li>
+      <li>Играете дольше, чем собирались, и не можете прерваться.</li>
+      <li>Игра мешает работе, учёбе или отношениям.</li>
+    </ul>
+    <p>
+      Совпал хотя бы один пункт — установите лимиты. Совпало три и больше —
+      воспользуйтесь самоисключением и обратитесь за помощью.
+    </p>
+  </div>
+
+  <!-- Лимиты -->
+  <div class="p-card" id="limitsCard">
+    <div class="p-section-title">Ваши лимиты</div>
+    <div id="limitsBody"></div>
+  </div>
+
+  <!-- Самоисключение -->
+  <div class="p-card">
+    <div class="p-section-title">Самоисключение</div>
+    <p class="p-hint">
+      Полностью закрывает доступ к играм и пополнению на выбранный срок.
+      Отменить досрочно нельзя — в этом и смысл: решение принимается на холодную
+      голову и действует, когда голова горячая.
+    </p>
+    <div id="exclusionBody"></div>
+  </div>
+
+  <div class="legal-body">
+    <h2 id="help">Куда обратиться за помощью</h2>
+    <p>Эти службы работают бесплатно и анонимно:</p>
+    <ul>
+      <li>
+        <strong>Всероссийский телефон доверия</strong> — 8-800-2000-122,
+        круглосуточно, звонок бесплатный.
+      </li>
+      <li>
+        <strong>Анонимные игроки (Gamblers Anonymous)</strong> —
+        сообщество взаимопомощи, встречи офлайн и онлайн.
+      </li>
+      <li>
+        <strong>Gambling Therapy</strong> — бесплатная онлайн-поддержка
+        на нескольких языках.
+      </li>
+      <li>
+        <strong>BeGambleAware</strong> — материалы о зависимости и
+        самопроверка.
+      </li>
+    </ul>
+    <p class="p-muted">
+      Контакты приведены справочно. Если вам угрожает опасность или вы
+      думаете о причинении себе вреда — звоните в экстренные службы.
+    </p>
+
+    <h2 id="minors">Защита несовершеннолетних</h2>
+    <p>
+      Играть могут только лица старше 18 лет. Если к вашему устройству имеют
+      доступ дети, установите родительский контроль — например,
+      <strong>Net Nanny</strong> или <strong>Qustodio</strong>.
+      Не сохраняйте пароль от аккаунта в общем браузере.
+    </p>
+
+    <h2 id="myths">Чего математика не умеет</h2>
+    <p>
+      Распространённые заблуждения, из-за которых проигрывают больше, чем
+      собирались:
+    </p>
+    <ul>
+      <li>
+        <strong>«Красное выпадало пять раз, теперь точно чёрное».</strong>
+        Нет. Каждый спин независим, у рулетки нет памяти.
+      </li>
+      <li>
+        <strong>«Слот давно не давал — значит, скоро отдаст».</strong>
+        Нет. RTP — это среднее на миллионах спинов, а не расписание.
+      </li>
+      <li>
+        <strong>«Удвою ставку и отыграюсь».</strong>
+        Мартингейл упирается в лимит стола и размер вашего счёта раньше,
+        чем в удачу.
+      </li>
+    </ul>
+  </div>
+
+</div>
+
+<script src="/js/security.js"></script>
+<script src="/js/page.js"></script>
+<script src="/js/responsible.js"></script>
+</body>
+</html>

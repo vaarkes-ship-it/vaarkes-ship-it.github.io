@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<!-- viewport-fit=cover открывает env(safe-area-inset-*): без него
+     отступы под чёлку и полосу жеста всегда равны нулю -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'">
+<title>Нет соединения — FLIXGAME</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Страница показывается service worker'ом, когда сети нет.
+     Все стили и шрифты берутся из кэша — ни одного внешнего запроса. -->
+<div class="offline-wrap">
+  <div class="offline-card">
+    <div class="offline-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Нет связи">
+        <circle cx="32" cy="32" r="30" fill="none" stroke="#2e1020" stroke-width="3"/>
+        <path d="M14 24c10-8 26-8 36 0" fill="none" stroke="#8b1a3a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M21 33c7-5 15-5 22 0" fill="none" stroke="#8b1a3a" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="32" cy="44" r="3.5" fill="#f5c842"/>
+        <path d="M12 12 52 52" stroke="#c42852" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <h1 class="offline-title">Нет соединения</h1>
+    <p class="offline-text">
+      Страница недоступна: устройство не подключено к интернету.
+      Проверьте соединение и попробуйте снова — открытые ранее разделы
+      останутся доступны из кэша.
+    </p>
+
+    <button class="btn-play offline-retry" id="retryBtn" type="button">Повторить</button>
+
+    <p class="offline-hint" id="statusHint">Ожидаем подключение…</p>
+  </div>
+</div>
+
+<script src="js/offline.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<!-- viewport-fit=cover открывает env(safe-area-inset-*): без него
+     отступы под чёлку и полосу жеста всегда равны нулю -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<title>История транзакций — FLIXGAME</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+
+<header class="p-header">
+  <button class="p-back" data-action="go-back" type="button" aria-label="Назад">←</button>
+  <div class="p-title">История транзакций</div>
+  <div class="p-head-balance" id="phBalance">—</div>
+</header>
+
+<div class="p-wrap">
+
+  <div class="p-card">
+    <div class="p-filters">
+      <select id="txType" aria-label="Тип операции">
+        <option value="">Все операции</option>
+        <option value="deposit">Депозит</option>
+        <option value="withdrawal">Вывод</option>
+        <option value="bet">Ставка</option>
+        <option value="win">Выигрыш</option>
+        <option value="bonus">Бонус</option>
+        <option value="adjustment">Корректировка</option>
+      </select>
+
+      <select id="txPeriod" aria-label="Период">
+        <option value="7">7 дней</option>
+        <option value="30">30 дней</option>
+        <option value="" selected>Всё время</option>
+      </select>
+
+      <div class="p-filters-spacer"></div>
+
+      <button class="p-btn-ghost" data-action="export-csv" type="button" id="csvBtn">
+        Скачать CSV
+      </button>
+    </div>
+
+    <div id="txSummary" class="p-muted"></div>
+    <div id="txBody"></div>
+  </div>
+
+</div>
+
+<script src="/js/security.js"></script>
+<script src="/js/page.js"></script>
+<script src="/js/transactions.js"></script>
+</body>
+</html>

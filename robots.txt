@@ -1,0 +1,26 @@
+# robots.txt — FLIXGAME
+#
+# Закрываем от индексации всё, что не должно попадать в поиск:
+# админку, API и личные страницы игрока. Это не защита — файл
+# читают только добросовестные роботы; настоящие ограничения
+# стоят на сервере (роль admin, requireAuth, X-Robots-Tag).
+
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /api/
+Disallow: /uploads/
+
+# Личные страницы: содержимое персональное и требует входа
+Disallow: /pages/profile.html
+Disallow: /pages/wallet.html
+Disallow: /pages/transactions.html
+Disallow: /pages/verify-result.html
+Disallow: /pages/reset-password.html
+
+# Служебное
+Disallow: /offline.html
+Disallow: /sw.js
+
+Sitemap: https://flixgame.com/sitemap.xml

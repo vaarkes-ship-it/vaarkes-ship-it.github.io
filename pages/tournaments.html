@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<!-- viewport-fit=cover открывает env(safe-area-inset-*): без него
+     отступы под чёлку и полосу жеста всегда равны нулю -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Турниры — FLIXGAME</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+
+<header class="p-header">
+  <button class="p-back" data-action="go-back" type="button" aria-label="Назад">←</button>
+  <div class="p-title">Турниры</div>
+  <div class="p-head-balance" id="phBalance">—</div>
+</header>
+
+<div class="p-wrap">
+
+  <!-- Активный турнир с таймером -->
+  <div id="activeTournament"></div>
+
+  <!-- Таблица лидеров -->
+  <div class="p-section" id="leaderboardSection">
+    <div class="p-section-title">Таблица лидеров</div>
+    <div class="p-card"><div id="leaderboard"></div></div>
+  </div>
+
+  <!-- Предстоящие -->
+  <div class="p-section">
+    <div class="p-section-title">Предстоящие турниры</div>
+    <div id="upcoming"></div>
+  </div>
+
+  <p class="p-hint responsible-note">
+    Участие бесплатно, очки начисляются за обычные ставки.
+    <a data-action="goto-responsible" role="button" tabindex="0">Ответственная игра</a>
+  </p>
+
+</div>
+
+<script src="/js/security.js"></script>
+<script src="/js/page.js"></script>
+<script src="/js/tournaments.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<!-- viewport-fit=cover открывает env(safe-area-inset-*): без него
+     отступы под чёлку и полосу жеста всегда равны нулю -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<title>Личный кабинет — FLIXGAME</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+
+<header class="p-header">
+  <button class="p-back" data-action="go-home" type="button" aria-label="На главную">←</button>
+  <div class="p-title">Личный кабинет</div>
+  <div class="p-head-balance" id="phBalance">—</div>
+</header>
+
+<div class="p-wrap">
+
+  <!-- Профиль игрока -->
+  <div class="pf-top">
+    <div class="pf-avatar" id="phAvatar">—</div>
+    <div class="pf-ident">
+      <div class="pf-name" id="phUserName">—</div>
+      <div class="pf-email" id="pfEmail">—</div>
+    </div>
+  </div>
+
+  <!-- Баланс -->
+  <div class="pf-balance-card">
+    <div class="pf-balance-label">Баланс счёта</div>
+    <div class="pf-balance-value" id="pfBalanceBig">—</div>
+    <div class="pf-balance-actions">
+      <button class="p-btn" data-action="go-deposit" type="button">Пополнить</button>
+      <button class="p-btn-ghost" data-action="go-withdraw" type="button">Вывести</button>
+    </div>
+    <div class="pf-level">
+      <div class="pf-level-row">
+        <span class="pf-level-name" id="pfLevelName">—</span>
+        <span class="pf-level-next" id="pfLevelNext"></span>
+      </div>
+      <div class="pf-bar"><div class="pf-bar-fill" id="pfLevelBar"></div></div>
+    </div>
+  </div>
+
+  <!-- VIP-статус -->
+  <div class="vip-card" id="vipCard"></div>
+
+  <!-- Вкладки -->
+  <div class="p-tabs" role="tablist">
+    <button class="p-tab" data-action="switch-tab" data-tab="bets" role="tab" type="button">Ставки</button>
+    <button class="p-tab" data-action="switch-tab" data-tab="transactions" role="tab" type="button">Транзакции</button>
+    <button class="p-tab" data-action="switch-tab" data-tab="referrals" role="tab" type="button">Рефералы</button>
+    <button class="p-tab" data-action="switch-tab" data-tab="settings" role="tab" type="button">Настройки</button>
+    <button class="p-tab" data-action="switch-tab" data-tab="security" role="tab" type="button">Безопасность</button>
+  </div>
+
+  <!-- Рефералы -->
+  <div data-panel="referrals" class="is-hidden">
+    <div id="referralBody"></div>
+  </div>
+
+  <!-- Ставки -->
+  <div data-panel="bets" class="is-hidden">
+    <div class="p-card">
+      <div class="p-filters">
+        <select id="betGameFilter" aria-label="Фильтр по игре">
+          <option value="">Все игры</option>
+        </select>
+      </div>
+      <div id="betsBody"></div>
+    </div>
+  </div>
+
+  <!-- Транзакции -->
+  <div data-panel="transactions" class="is-hidden">
+    <div class="p-card">
+      <div class="p-filters">
+        <select id="txTypeFilter" aria-label="Фильтр по типу">
+          <option value="">Все операции</option>
+          <option value="deposit">Пополнения</option>
+          <option value="withdrawal">Выводы</option>
+          <option value="bet">Ставки</option>
+          <option value="win">Выигрыши</option>
+          <option value="bonus">Бонусы</option>
+          <option value="adjustment">Корректировки</option>
+        </select>
+        <div class="p-filters-spacer"></div>
+        <button class="p-btn-ghost" data-action="export-tx" type="button">Экспорт CSV</button>
+      </div>
+      <div id="txBody"></div>
+    </div>
+  </div>
+
+  <!-- Настройки -->
+  <div data-panel="settings" class="is-hidden">
+    <div class="p-card">
+      <div class="p-section-title">Данные аккаунта</div>
+      <div class="p-field">
+        <label for="setUsername">Отображаемое имя</label>
+        <input type="text" id="setUsername" maxlength="24" autocomplete="nickname">
+        <div class="p-hint">От 3 до 24 символов: буквы, цифры и знаки _ . -</div>
+        <div class="p-err" id="setUsernameErr"></div>
+      </div>
+      <div class="p-field">
+        <label for="setPhone">Телефон</label>
+        <input type="tel" id="setPhone" maxlength="20" autocomplete="tel">
+        <div class="p-err" id="setPhoneErr"></div>
+      </div>
+      <div class="p-field">
+        <label for="setCurrency">Валюта счёта</label>
+        <select id="setCurrency">
+          <option value="RUB">RUB — Российский рубль</option>
+          <option value="USD">USD — Доллар США</option>
+          <option value="EUR">EUR — Евро</option>
+          <option value="KZT">KZT — Казахстанский тенге</option>
+          <option value="UAH">UAH — Украинская гривна</option>
+        </select>
+        <div class="p-hint">Сменить валюту можно только при нулевом балансе</div>
+        <div class="p-err" id="setCurrencyErr"></div>
+      </div>
+      <button class="p-btn" data-action="save-profile" type="button" id="saveProfileBtn">Сохранить</button>
+    </div>
+
+    <div class="p-card">
+      <div class="p-section-title">Подтверждение email</div>
+      <div id="verifyBody"></div>
+    </div>
+  </div>
+
+  <!-- Безопасность -->
+  <div data-panel="security" class="is-hidden">
+    <div class="p-card">
+      <div class="p-section-title">Пароль</div>
+      <p class="p-hint">Смена пароля выполняется по ссылке из письма — так менять его сможет только владелец почтового ящика.</p>
+      <button class="p-btn-ghost" data-action="request-password-reset" type="button">Отправить ссылку для смены</button>
+    </div>
+
+    <div class="p-card">
+      <div class="p-section-title">Двухфакторная аутентификация</div>
+      <div id="tfaBody"></div>
+    </div>
+
+    <div class="p-card">
+      <div class="p-section-title">Активные сессии</div>
+      <div id="sessionsBody"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="/js/security.js"></script>
+<script src="/js/page.js"></script>
+<script src="/js/profile.js"></script>
+</body>
+</html>

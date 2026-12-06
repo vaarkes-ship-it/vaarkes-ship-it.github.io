@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<!-- viewport-fit=cover открывает env(safe-area-inset-*): без него
+     отступы под чёлку и полосу жеста всегда равны нулю -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Бонусы и акции — FLIXGAME</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+
+<header class="p-header">
+  <button class="p-back" data-action="go-back" type="button" aria-label="Назад">←</button>
+  <div class="p-title">Бонусы и акции</div>
+  <div class="p-head-balance" id="phBalance">—</div>
+</header>
+
+<div class="p-wrap">
+
+  <!-- Активные бонусы игрока -->
+  <div class="p-section">
+    <div class="p-section-title">Мои бонусы</div>
+    <div id="myBonuses"></div>
+  </div>
+
+  <!-- Доступные акции -->
+  <div class="p-section">
+    <div class="p-section-title">Доступные акции</div>
+    <div id="offers"></div>
+  </div>
+
+  <!-- Промокод -->
+  <div class="p-section">
+    <div class="p-section-title">Промокод</div>
+    <div class="p-card">
+      <div class="promo-row">
+        <input type="text" id="promoInput" maxlength="40" autocomplete="off"
+               spellcheck="false" placeholder="Введите код" aria-label="Промокод">
+        <button class="p-btn" data-action="apply-promo" type="button" id="promoBtn">Применить</button>
+      </div>
+      <div class="p-hint">Буквы, цифры и знаки _ − , от 3 до 40 символов</div>
+      <div class="p-err" id="promoErr"></div>
+    </div>
+  </div>
+
+  <!-- Условия -->
+  <div class="p-section">
+    <div class="p-card">
+      <button class="bonus-terms-toggle" data-action="toggle-bonus-terms" type="button"
+              aria-expanded="false" aria-controls="bonusTerms">
+        Условия бонусов <span class="terms-caret" id="termsCaret">▾</span>
+      </button>
+      <div class="bonus-terms-body" id="bonusTerms">
+        <p><strong>Отыгрыш (вейджер).</strong> Бонус нужно отыграть: сделать ставок
+          на сумму, кратную размеру бонуса. Пока отыгрыш не завершён, бонусные
+          средства нельзя вывести.</p>
+        <p><strong>Один бонус — один раз.</strong> Каждая акция активируется
+          однократно на аккаунт. Повторная попытка вернёт отказ.</p>
+        <p><strong>Срок действия.</strong> У акции может быть дата окончания.
+          После неё активировать бонус нельзя, а незавершённый отыгрыш сгорает.</p>
+        <p><strong>Злоупотребление.</strong> Ставки, направленные только на
+          выполнение вейджера без реального риска, а также мультиаккаунтинг —
+          основание аннулировать бонус и выигрыш с него.</p>
+        <p><strong>Приоритет условий.</strong> Условия конкретной акции важнее
+          этих общих правил. Полный текст — в
+          <a data-action="goto-terms" role="button" tabindex="0">условиях использования</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="p-hint responsible-note">
+    Бонус не увеличивает шансы на выигрыш и не является доходом.
+    <a data-action="goto-responsible" role="button" tabindex="0">Ответственная игра</a>
+  </p>
+
+</div>
+
+<script src="/js/security.js"></script>
+<script src="/js/page.js"></script>
+<script src="/js/bonuses.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<!-- viewport-fit=cover открывает env(safe-area-inset-*): без него
+     отступы под чёлку и полосу жеста всегда равны нулю -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<!-- CSP админки отличается от основной страницы одним пунктом:
+     разрешён cdnjs для Chart.js. Библиотека подключается с
+     integrity-хешем — подменённый файл браузер не выполнит.
+     'unsafe-inline' здесь по-прежнему нет. -->
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  base-uri 'self';
+  object-src 'none';
+  form-action 'self';
+  script-src 'self' https://cdnjs.cloudflare.com;
+  style-src 'self';
+  font-src 'self';
+  img-src 'self' data:;
+  connect-src 'self';
+  frame-src 'none';
+  upgrade-insecure-requests
+">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+
+<title>FLIXGAME ADMIN</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<div class="a-layout">
+
+  <!-- ═══ САЙДБАР ═══ -->
+  <aside class="a-sidebar" id="aSidebar">
+    <div class="a-brand">
+      <div class="a-brand-icon">F</div>
+      <div class="a-brand-text">
+        <span class="a-brand-name">FLIXGAME</span>
+        <span class="a-brand-sub">ADMIN</span>
+      </div>
+    </div>
+
+    <nav class="a-nav">
+      <button class="a-nav-item" data-action="nav" data-section="dashboard" type="button">
+        <span class="a-nav-icon">▤</span><span>Дашборд</span>
+      </button>
+      <button class="a-nav-item" data-action="nav" data-section="users" type="button">
+        <span class="a-nav-icon">◍</span><span>Пользователи</span>
+      </button>
+      <button class="a-nav-item" data-action="nav" data-section="transactions" type="button">
+        <span class="a-nav-icon">⇅</span><span>Транзакции</span>
+        <span class="a-nav-badge is-hidden" id="navTxBadge"></span>
+      </button>
+      <button class="a-nav-item" data-action="nav" data-section="bonuses" type="button">
+        <span class="a-nav-icon">🎁</span><span>Бонусы</span>
+      </button>
+      <button class="a-nav-item" data-action="nav" data-section="tournaments" type="button">
+        <span class="a-nav-icon">🏆</span><span>Турниры</span>
+      </button>
+      <button class="a-nav-item" data-action="nav" data-section="devices" type="button">
+        <span class="a-nav-icon">🖥</span><span>Устройства</span>
+      </button>
+      <button class="a-nav-item" data-action="nav" data-section="security" type="button">
+        <span class="a-nav-icon">🛡</span><span>Безопасность</span>
+        <span class="a-nav-badge is-hidden" id="navSecBadge"></span>
+      </button>
+      <button class="a-nav-item" data-action="nav" data-section="audit" type="button">
+        <span class="a-nav-icon">▦</span><span>Аудит лог</span>
+      </button>
+      <button class="a-nav-item" data-action="nav" data-section="settings" type="button">
+        <span class="a-nav-icon">⚙</span><span>Настройки</span>
+      </button>
+    </nav>
+
+    <div class="a-sidebar-foot">
+      <div class="a-me">
+        <div class="a-me-avatar" id="aMeAvatar">—</div>
+        <div class="a-me-info">
+          <div class="a-me-name" id="aMeName">—</div>
+          <div class="a-me-role">администратор</div>
+        </div>
+      </div>
+      <button class="a-btn-ghost a-full" data-action="logout" type="button">Выйти</button>
+      <a class="a-site-link" href="/index.html">← На сайт</a>
+    </div>
+  </aside>
+
+  <!-- ═══ КОНТЕНТ ═══ -->
+  <main class="a-main">
+    <header class="a-topbar">
+      <button class="a-burger" data-action="toggle-sidebar" type="button" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+      <h1 class="a-page-title" id="aPageTitle">Дашборд</h1>
+      <button class="a-btn-ghost a-refresh" data-action="refresh" type="button">Обновить</button>
+    </header>
+
+    <div class="a-content" id="aContent"></div>
+  </main>
+
+</div>
+
+<!-- Затемнение под сайдбаром на узких экранах -->
+<div class="a-scrim" id="aScrim" data-action="toggle-sidebar"></div>
+
+<!-- Модальное окно -->
+<div class="a-modal-overlay" id="aModalOverlay">
+  <div class="a-modal" role="dialog" aria-modal="true">
+    <div class="a-modal-head">
+      <h2 class="a-modal-title" id="aModalTitle">—</h2>
+      <button class="a-modal-close" data-action="close-modal" type="button" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="a-modal-body" id="aModalBody"></div>
+  </div>
+</div>
+
+<!-- Уведомления -->
+<div class="a-toast" id="aToast" role="status" aria-live="polite">
+  <span class="a-toast-icon" id="aToastIcon"></span>
+  <div>
+    <strong id="aToastTitle"></strong>
+    <span id="aToastMsg"></span>
+  </div>
+</div>
+
+<!-- Chart.js с проверкой целостности: если файл на CDN подменят,
+     браузер откажется его выполнять. defer — чтобы не блокировать разбор. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"
+        integrity="sha384-DhxhYObIMeMNGyAG7iK11OHzBIKyEIeRL0ad1iFPAOwZB8iirUlTT0O/WJJUk8+o"
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+        defer></script>
+
+<script src="/js/security.js"></script>
+<script src="/admin/admin.js" defer></script>
+</body>
+</html>

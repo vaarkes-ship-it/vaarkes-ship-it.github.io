@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<!-- viewport-fit=cover открывает env(safe-area-inset-*): без него
+     отступы под чёлку и полосу жеста всегда равны нулю -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<title>Кошелёк — FLIXGAME</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+
+<header class="p-header">
+  <button class="p-back" data-action="go-profile" type="button" aria-label="В кабинет">←</button>
+  <div class="p-title">Кошелёк</div>
+  <div class="p-head-balance" id="phBalance">—</div>
+</header>
+
+<div class="p-wrap">
+
+  <div class="pf-balance-card">
+    <div class="pf-balance-label">Доступно к игре</div>
+    <div class="pf-balance-value" id="walletBalance">—</div>
+  </div>
+
+  <div class="p-tabs" role="tablist">
+    <button class="p-tab" data-action="switch-tab" data-tab="deposit" role="tab" type="button">Пополнить</button>
+    <button class="p-tab" data-action="switch-tab" data-tab="withdraw" role="tab" type="button">Вывести</button>
+  </div>
+
+  <!-- Пополнение -->
+  <div data-panel="deposit" class="is-hidden">
+    <div class="p-card">
+      <div class="p-section-title">Способ пополнения</div>
+      <div class="pay-methods" id="depositMethods"></div>
+
+      <div class="p-field">
+        <label for="depAmount">Сумма пополнения</label>
+        <div class="quick-amounts" id="depQuick"></div>
+        <input type="text" id="depAmount" inputmode="decimal" maxlength="12" placeholder="0.00" autocomplete="off">
+        <div class="p-hint" id="depHint">—</div>
+        <div class="p-err" id="depAmountErr"></div>
+      </div>
+
+      <button class="p-btn" data-action="submit-deposit" type="button" id="depBtn">Пополнить счёт</button>
+      <p class="p-hint">Платёжный провайдер не подключён: зачисление происходит сразу, без реального списания.</p>
+    </div>
+
+    <div class="p-card">
+      <div class="p-section-title">Промокод</div>
+      <div class="p-field">
+        <label for="promoCode">Есть код на бонус?</label>
+        <div class="promo-row">
+          <input type="text" id="promoCode" maxlength="24" placeholder="SUMMER2026"
+                 autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="p-btn" data-action="apply-promo" type="button" id="promoBtn">Применить</button>
+        </div>
+        <div class="p-hint">Бонусные деньги начисляются с условием отыгрыша — вывести их сразу нельзя</div>
+        <div class="p-err" id="promoCodeErr"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Вывод -->
+  <div data-panel="withdraw" class="is-hidden">
+    <div class="p-card">
+      <div id="withdrawGate"></div>
+
+      <div id="withdrawForm">
+        <div class="p-section-title">Способ вывода</div>
+        <div class="pay-methods" id="withdrawMethods"></div>
+
+        <div class="p-field">
+          <label for="wdAmount">Сумма вывода</label>
+          <input type="text" id="wdAmount" inputmode="decimal" maxlength="12" placeholder="0.00" autocomplete="off">
+          <div class="p-hint" id="wdHint">—</div>
+          <div class="p-err" id="wdAmountErr"></div>
+        </div>
+
+        <div class="p-field">
+          <label for="wdDetails">Реквизиты</label>
+          <input type="text" id="wdDetails" maxlength="200" placeholder="Номер карты или адрес кошелька" autocomplete="off">
+          <div class="p-err" id="wdDetailsErr"></div>
+        </div>
+
+        <button class="p-btn" data-action="submit-withdraw" type="button" id="wdBtn">Создать заявку</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-section">
+    <div class="p-section-title">Последние операции</div>
+    <div class="p-card"><div id="recentTx"></div></div>
+  </div>
+
+</div>
+
+<script src="/js/security.js"></script>
+<script src="/js/page.js"></script>
+<script src="/js/wallet.js"></script>
+</body>
+</html>
