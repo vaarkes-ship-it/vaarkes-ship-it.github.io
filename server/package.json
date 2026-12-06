@@ -1,0 +1,38 @@
+{
+  "name": "flixgame-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Референсный бэкенд FLIXGAME: серверная половина мер безопасности",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "start:prod": "npx pm2 start src/server.js --name flixgame",
+    "backup": "node scripts/backup.js",
+    "dev": "node --watch src/server.js",
+    "test:e2e": "playwright test tests/e2e/",
+    "gen-secrets": "node -e \"const c=require('crypto');['SESSION_SECRET','CSRF_SECRET','IP_HASH_SALT','CAPTCHA_SECRET_KEY'].forEach(k=>console.log(k+'='+c.randomBytes(32).toString('hex')))\"",
+    "audit": "npm audit --audit-level=moderate"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "argon2": "^0.41.1",
+    "better-sqlite3": "^11.5.0",
+    "better-sqlite3-session-store": "^0.1.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "ioredis": "^6.0.0",
+    "multer": "^2.2.0",
+    "nodemailer": "^9.0.6",
+    "otplib": "^13.5.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1"
+  }
+}
